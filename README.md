@@ -4,6 +4,10 @@ An extended battery panel plugin for [DankMaterialShell](https://github.com/Aven
 everything the built-in battery widget shows, plus a phone-style charge history
 chart and extra stats — all drawn in your theme colors.
 
+| Bar popout | Control center |
+|---|---|
+| ![popout](screenshots/popout.png) | ![control center](screenshots/control-center.png) |
+
 ## Features
 
 - **Charge history chart** — battery level over the last 12/24 hours, straight
