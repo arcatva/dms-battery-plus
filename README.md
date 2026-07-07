@@ -38,12 +38,14 @@ dms ipc call plugins reload batteryPlus
 Then add **Battery Plus** in Settings → Control Center widgets (and optionally
 as a dankbar widget). It can fully replace the built-in battery widget.
 
-## Files
+## Structure
 
-- `BatteryPlusWidget.qml` — plugin root: UPower data fetching, derived stats,
-  bar pills, control-center and popout wiring
-- `BatteryPanel.qml` — the panel layout (header, stat tiles, profiles, history)
-- `BatteryChart.qml` — the canvas chart with hover readouts
+Everything lives in `BatteryPlusWidget.qml`, organized as inline components:
+the plugin root (UPower data fetching, derived stats, bar pills, wiring),
+`BatteryPanel` (header, stat tiles, profiles, history) and `BatteryChart`
+(the canvas chart with hover readouts). A single file is deliberate: DMS loads
+plugin components with a cache-busting query string, which breaks QML's
+same-directory type resolution for sibling files.
 
 ## License
 
