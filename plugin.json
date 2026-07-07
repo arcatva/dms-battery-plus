@@ -2,13 +2,22 @@
     "id": "batteryPlus",
     "name": "Battery Plus",
     "description": "Battery panel with phone-style charge history, detailed stats and power profiles",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "arcatva",
     "type": "widget",
-    "capabilities": ["dankbar-widget", "control-center"],
+    "capabilities": [
+        "dankbar-widget",
+        "control-center"
+    ],
     "component": "./BatteryPlusWidget.qml",
     "icon": "battery_full",
     "requires_dms": ">=0.1.0",
-    "requires": ["upower", "gdbus"],
-    "permissions": ["settings_read", "settings_write"]
+    "requires": [
+        "upower",
+        "gdbus"
+    ],
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
 }

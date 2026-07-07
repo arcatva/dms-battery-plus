@@ -60,6 +60,12 @@ PluginComponent {
     }
 
     function refresh() {
+        // cold start: several instances land here together — let one fetch
+        const startedAt = PluginService.getGlobalVar(pid, "fetchStartedAt", 0)
+        const nowS = Date.now() / 1000
+        if (nowS - startedAt < 10)
+            return
+        PluginService.setGlobalVar(pid, "fetchStartedAt", nowS)
         loading = true
         const cmd = "dev=$(upower -e | grep -m1 -i bat); [ -n \"$dev\" ] || exit 1; "
             + "gdbus call --system --dest org.freedesktop.UPower --object-path \"$dev\" --method org.freedesktop.UPower.Device.GetHistory charge 86400 288; "
@@ -150,8 +156,12 @@ PluginComponent {
     }
 
     function formatH(hours) {
-        const h = Math.floor(hours)
-        const m = Math.round((hours - h) * 60)
+        let h = Math.floor(hours)
+        let m = Math.round((hours - h) * 60)
+        if (m === 60) {
+            h++
+            m = 0
+        }
         return h > 0 ? `${h}h ${m}m` : `${m}m`
     }
 
@@ -224,9 +234,12 @@ PluginComponent {
             const t = t0 + (mx - padL) / cw * span
             let best = null
             let bd = Number.MAX_VALUE
+            // unlike the paint path, exclude the pre-window buffer samples —
+            // snapping to them would pin the dot at the left edge with an
+            // out-of-window timestamp
             const all = widget.chargeSamples
             for (let i = 0; i < all.length; i++) {
-                if (all[i].t < t0 - 3600)
+                if (all[i].t < t0)
                     continue
                 const d = Math.abs(all[i].t - t)
                 if (d < bd) {
@@ -848,19 +861,51 @@ PluginComponent {
     // ── Popout ──
 
     popoutContent: Component {
+        // empty headerText hides PopoutComponent's whole header row including
+        // its close button, so the panel starts at the top and we draw our own
         PopoutComponent {
             id: popout
             headerText: ""
-            showCloseButton: true
 
             Item {
                 width: parent.width
-                implicitHeight: root.popoutHeight - popout.headerHeight - popout.detailsHeight - Theme.spacingL
+                implicitHeight: root.popoutHeight - Theme.spacingL
 
                 BatteryPanel {
                     anchors.fill: parent
+                    anchors.margins: Theme.spacingM
+                    anchors.bottomMargin: Theme.spacingS
                     widget: root
                     inPopout: true
+                }
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: Theme.spacingM
+                    anchors.rightMargin: Theme.spacingM
+                    width: 32
+                    height: 32
+                    radius: 16
+                    color: popoutCloseArea.containsMouse ? Theme.errorHover : "transparent"
+
+                    DankIcon {
+                        anchors.centerIn: parent
+                        name: "close"
+                        size: Theme.iconSize - 4
+                        color: popoutCloseArea.containsMouse ? Theme.error : Theme.surfaceText
+                    }
+
+                    MouseArea {
+                        id: popoutCloseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onPressed: {
+                            if (popout.closePopout)
+                                popout.closePopout()
+                        }
+                    }
                 }
             }
         }
