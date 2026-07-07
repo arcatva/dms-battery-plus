@@ -29,7 +29,35 @@ PluginComponent {
     }
 
     // ── Data: UPower history over D-Bus (the root-only files under
-    //    /var/lib/upower are not needed; GetHistory is user-accessible) ──
+    //    /var/lib/upower are not needed; GetHistory is user-accessible).
+    //    Results are shared across instances (bar pill, CC, per-screen) via
+    //    PluginService global vars, so opening the control center renders
+    //    from cache instead of each instance spawning its own fetch. ──
+
+    function loadFromGlobal() {
+        const cached = PluginService.getGlobalVar(pid, "state", null)
+        if (cached) {
+            chargeSamples = cached.samples || []
+            voltage = cached.voltage || 0
+        }
+    }
+
+    Connections {
+        target: PluginService
+        function onGlobalVarChanged(changedPluginId, varName) {
+            if (changedPluginId === root.pid && varName === "state")
+                root.loadFromGlobal()
+        }
+    }
+
+    function refreshIfStale() {
+        const cached = PluginService.getGlobalVar(pid, "state", null)
+        if (cached && Date.now() / 1000 - (cached.fetchedAt || 0) < 60) {
+            loadFromGlobal()
+            return
+        }
+        refresh()
+    }
 
     function refresh() {
         loading = true
@@ -69,16 +97,24 @@ PluginComponent {
         chargeSamples = list
         const uv = parseInt(output.substring(voltIdx + 10).trim())
         voltage = isNaN(uv) ? 0 : uv / 1000000
+        PluginService.setGlobalVar(pid, "state", {
+            "samples": list,
+            "voltage": voltage,
+            "fetchedAt": Date.now() / 1000
+        })
     }
 
     Timer {
         interval: 300000
         repeat: true
         running: true
-        onTriggered: root.refresh()
+        onTriggered: root.refreshIfStale()
     }
 
-    Component.onCompleted: refresh()
+    Component.onCompleted: {
+        loadFromGlobal()
+        refreshIfStale()
+    }
 
     // ── Derived stats ──
 
