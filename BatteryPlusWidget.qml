@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 PluginComponent {
     id: root
@@ -551,7 +552,7 @@ PluginComponent {
                 width: parent.width
                 spacing: Theme.spacingM
 
-                DankIcon {
+                DIcon {
                     name: BatteryService.getBatteryIcon()
                     size: Theme.iconSizeLarge
                     color: panel.widget.stateColor
@@ -681,7 +682,7 @@ PluginComponent {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                DankButtonGroup {
+                DButtonGroup {
                     id: profileGroup
                     anchors.right: parent.right
 
@@ -719,7 +720,7 @@ PluginComponent {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                DankButtonGroup {
+                DButtonGroup {
                     id: historyGroup
                     anchors.right: parent.right
 
@@ -782,7 +783,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: 2
 
-                DankIcon {
+                DIcon {
                     name: BatteryService.getBatteryIcon()
                     size: root.iconSize
                     color: root.pillIconColor
@@ -810,7 +811,7 @@ PluginComponent {
                 anchors.centerIn: parent
                 spacing: 1
 
-                DankIcon {
+                DIcon {
                     name: BatteryService.getBatteryIcon()
                     size: root.iconSize
                     color: root.pillIconColor
@@ -889,7 +890,7 @@ PluginComponent {
                     radius: 16
                     color: popoutCloseArea.containsMouse ? Theme.errorHover : "transparent"
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: "close"
                         size: Theme.iconSize - 4
